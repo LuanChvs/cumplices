@@ -1143,7 +1143,7 @@ function renderImpostor() {
       <div class="impostor__intro">
         <span class="eyebrow">Modo Clássico</span>
         <h2>Preparem a partida</h2>
-        <p>Cadastrem os jogadores e escolham o nível de informação do Impostor.</p>
+        <p>Cadastrem os jogadores e escolham o nível de informação dos Impostores.</p>
 
         <div class="impostor__config-tabs" role="tablist">
           <button type="button" class="impostor__config-tab" data-tab="players">👥 Jogadores</button>
@@ -1261,7 +1261,7 @@ function renderImpostor() {
 
       const difficultyField = document.createElement('div');
       difficultyField.className = 'impostor__settings-field';
-      difficultyField.innerHTML = '<span>Nível de dificuldade do Impostor</span><small>O Impostor recebe a palavra secreta, uma ligação ou nenhuma informação. No modo infiltrado, esta opção não se aplica.</small>';
+      difficultyField.innerHTML = '<span>Nível de dificuldade do Impostor</span><small>Cada Impostor recebe a palavra secreta, uma ligação ou nenhuma informação. No modo infiltrado, esta opção não se aplica.</small>';
 
       const difficultyOptions = document.createElement('div');
       difficultyOptions.className = 'impostor__difficulty-options';
@@ -1423,7 +1423,9 @@ function renderImpostor() {
 
     const roleLabel = isInfiltrated
       ? ''
-      : (isImpostor ? '👻 VOCÊ É O IMPOSTOR' : '😇 VOCÊ NÃO É O IMPOSTOR');
+      : (isImpostor
+        ? (state.classicImpostorIndices.length > 1 ? '👻 VOCÊ É UM DOS IMPOSTORES' : '👻 VOCÊ É O IMPOSTOR')
+        : '😇 VOCÊ NÃO É O IMPOSTOR');
     const roleTitle = isInfiltrated
       ? 'Sua palavra secreta'
       : (isImpostor
