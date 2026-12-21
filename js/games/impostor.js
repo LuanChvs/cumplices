@@ -92,6 +92,25 @@ function renderImpostor() {
     if (storageKey) storageSet(storageKey, state[key]);
   };
 
+  const createSettingToggle = (title, description, checked, onChange) => {
+    const label = document.createElement('label');
+    label.className = 'impostor__settings-toggle';
+
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = Boolean(checked);
+    input.onchange = () => onChange(input.checked);
+
+    const copy = document.createElement('span');
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+    const detail = document.createElement('small');
+    detail.textContent = description;
+    copy.append(heading, detail);
+    label.append(input, copy);
+    return label;
+  };
+
   const pickRound = () => {
     const availableThemes = themes();
 
@@ -385,7 +404,7 @@ function renderImpostor() {
       });
 
       questionField.append(questionOptions);
-      settings.append(themeField, questionField);
+      settings.append(themeField, questionField, createSettingToggle('Reduzir repetição de palavras', 'Evita palavras usadas recentemente neste tema.', state.reduceRepeatedWords, (value) => saveClassicSetting('reduceRepeatedWords', value)));
       content.append(settings);
     };
 
@@ -1178,9 +1197,9 @@ function renderImpostor() {
         add.type = 'button';
         add.className = 'impostor__classic-player-add';
         add.textContent = '+ Adicionar jogador';
-        add.disabled = state.classicPlayers.length >= 6;
+        add.disabled = state.classicPlayers.length >= 20;
         add.onclick = () => {
-          if (state.classicPlayers.length >= 6) return;
+          if (state.classicPlayers.length >= 20) return;
           state.classicPlayers.push(`Jogador ${state.classicPlayers.length + 1}`);
           renderTab();
         };
@@ -1188,7 +1207,7 @@ function renderImpostor() {
         playerActions.append(add);
 
         const counter = document.createElement('small');
-        counter.textContent = `${state.classicPlayers.length}/6 jogadores`;
+        counter.textContent = state.classicPlayers.length + '/20 jogadores · ' + impostorCountForPlayers(state.classicPlayers.length) + ' impostor(es) nesta rodada';
         playerActions.append(counter);
 
         content.append(players, playerActions);
@@ -1248,7 +1267,28 @@ function renderImpostor() {
       });
 
       difficultyField.append(difficultyOptions);
-      settings.append(themeField, difficultyField);
+      settings.append(
+        themeField,
+        difficultyField,
+        createSettingToggle(
+          'Voto secreto',
+          'Cada pessoa vota individualmente, sem revelar seu voto aos demais.',
+          state.classicSecretVote,
+          (value) => saveClassicSetting('classicSecretVote', value)
+        ),
+        createSettingToggle(
+          'Modo infiltrado',
+          'Os impostores recebem outra palavra, mas acreditam que ela é a palavra correta.',
+          state.classicInfiltratedMode,
+          (value) => saveClassicSetting('classicInfiltratedMode', value)
+        ),
+        createSettingToggle(
+          'Reduzir repetição de palavras',
+          'Evita palavras usadas recentemente neste tema.',
+          state.reduceRepeatedWords,
+          (value) => saveClassicSetting('reduceRepeatedWords', value)
+        )
+      );
       content.append(settings);
     };
 
@@ -1265,7 +1305,7 @@ function renderImpostor() {
 
       if (names.some((name) => !name)) {
         root.querySelector('.impostor__feedback').textContent =
-          'Preencham os nomes dos três jogadores para continuar.';
+          'Preencham os nomes de todos os jogadores para continuar.';
         return;
       }
 
