@@ -24,6 +24,14 @@ function renderImpostor() {
     judgmentPlayerIndex: 0,
     judgments: [null, null],
     classicPlayers: ['Jogador 1', 'Jogador 2', 'Jogador 3'],
+    classicImpostorIndices: [],
+    classicInfiltratorWord: null,
+    classicVotes: [],
+    classicVoteIndex: 0,
+    classicVoteCounts: null,
+    classicSecretVote: storageGet('impostor.classicSecretVote', true),
+    classicInfiltratedMode: storageGet('impostor.classicInfiltratedMode', false),
+    reduceRepeatedWords: storageGet('impostor.reduceRepeatedWords', true),
     classicSelectedTheme: 'random',
     classicDifficulty: 'none',
     classicTheme: null,
@@ -36,6 +44,53 @@ function renderImpostor() {
   };
 
   const themes = () => window.DATA?.impostor?.themes || [];
+
+  const pickWordsFromTheme = (theme, count = 1) => {
+    const words = theme.words || [];
+    if (!words.length) return [];
+
+    const history = storageGet('impostor.recentWords', {});
+    const recent = Array.isArray(history[theme.id]) ? history[theme.id] : [];
+    const recentLimit = Math.min(25, Math.max(8, Math.ceil(words.length * 0.4)));
+    const candidates = state.reduceRepeatedWords
+      ? words.filter((entry) => !recent.includes(entry.word))
+      : words;
+    const pool = candidates.length ? candidates : words;
+    const selected = Array.from({ length: count }, () =>
+      pool[Math.floor(Math.random() * pool.length)]
+    );
+
+    if (state.reduceRepeatedWords) {
+      history[theme.id] = [...recent, ...selected.map((entry) => entry.word)].slice(-recentLimit);
+      storageSet('impostor.recentWords', history);
+    }
+
+    return selected;
+  };
+
+  const impostorCountForPlayers = (count) => {
+    if (count < 5) return 1;
+    return Math.min(count - 1, Math.floor((count + 1) / 3));
+  };
+
+  const shuffle = (items) => {
+    const result = [...items];
+    for (let index = result.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [result[index], result[swapIndex]] = [result[swapIndex], result[index]];
+    }
+    return result;
+  };
+
+  const saveClassicSetting = (key, value) => {
+    state[key] = Boolean(value);
+    const storageKey = {
+      classicSecretVote: 'impostor.classicSecretVote',
+      classicInfiltratedMode: 'impostor.classicInfiltratedMode',
+      reduceRepeatedWords: 'impostor.reduceRepeatedWords'
+    }[key];
+    if (storageKey) storageSet(storageKey, state[key]);
+  };
 
   const pickRound = () => {
     const availableThemes = themes();
@@ -53,10 +108,7 @@ function renderImpostor() {
     if (words.length < 2) return false;
 
     const wordPool = words.map((entry) => entry.word);
-    const selectedWords = [
-      wordPool[Math.floor(Math.random() * wordPool.length)],
-      wordPool[Math.floor(Math.random() * wordPool.length)]
-    ];
+    const selectedWords = pickWordsFromTheme(theme, 2).map((entry) => entry.word);
 
     state.theme = theme;
     state.words = selectedWords;
@@ -68,16 +120,16 @@ function renderImpostor() {
       if (!entry) return [];
 
       const strongCandidates = (entry.strong || [])
-        .filter((word) => word !== secretWord);
+        .filter((word) => word !== secretWord && word !== opponentWord);
       const weakCandidates = (entry.weak || [])
-        .filter((word) => word !== secretWord);
+        .filter((word) => word !== secretWord && word !== opponentWord);
 
       if (!strongCandidates.length || !weakCandidates.length) return [];
 
       const strong = strongCandidates[Math.floor(Math.random() * strongCandidates.length)];
       const weak = weakCandidates[Math.floor(Math.random() * weakCandidates.length)];
 
-      const blocked = new Set([secretWord, strong, weak]);
+      const blocked = new Set([secretWord, opponentWord, strong, weak]);
       const randomCandidates = wordPool.filter((word) => !blocked.has(word));
 
       if (!randomCandidates.length) return [];
@@ -126,6 +178,16 @@ function renderImpostor() {
 
     if (state.screen === 'classicSecret') {
       renderClassicSecret();
+      return;
+    }
+
+    if (state.screen === 'classicVotePrep') {
+      renderClassicVotePrep();
+      return;
+    }
+
+    if (state.screen === 'classicVote') {
+      renderClassicVote();
       return;
     }
 
