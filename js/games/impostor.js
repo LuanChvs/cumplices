@@ -1052,7 +1052,6 @@ function renderImpostor() {
 
   const pickClassicRound = () => {
     const availableThemes = themes();
-
     if (!availableThemes.length) return false;
 
     const theme = state.classicSelectedTheme === 'random'
@@ -1062,25 +1061,38 @@ function renderImpostor() {
     if (!theme || (theme.words || []).length < 3) return false;
 
     const words = theme.words;
-    const secretEntry = words[Math.floor(Math.random() * words.length)];
-    const impostorIndex = Math.floor(Math.random() * state.classicPlayers.length);
+    const secretEntry = pickWordsFromTheme(theme, 1)[0];
+    if (!secretEntry) return false;
+
+    const impostorCount = impostorCountForPlayers(state.classicPlayers.length);
+    const impostorIndices = shuffle(
+      state.classicPlayers.map((_, index) => index)
+    ).slice(0, impostorCount);
 
     let impostorInfo = null;
+    let infiltratorWord = null;
 
-    if (state.classicDifficulty === 'strong') {
+    if (state.classicInfiltratedMode) {
+      const alternatives = words.filter((entry) => entry.word !== secretEntry.word);
+      if (!alternatives.length) return false;
+      infiltratorWord = alternatives[Math.floor(Math.random() * alternatives.length)].word;
+    } else if (state.classicDifficulty === 'strong') {
       const options = secretEntry.strong || [];
       impostorInfo = options[Math.floor(Math.random() * options.length)] || null;
-    }
-
-    if (state.classicDifficulty === 'weak') {
+    } else if (state.classicDifficulty === 'weak') {
       const options = secretEntry.weak || [];
       impostorInfo = options[Math.floor(Math.random() * options.length)] || null;
     }
 
     state.classicTheme = theme;
     state.classicSecretWord = secretEntry.word;
-    state.classicImpostorIndex = impostorIndex;
+    state.classicImpostorIndices = impostorIndices;
+    state.classicImpostorIndex = impostorIndices[0];
     state.classicImpostorInfo = impostorInfo;
+    state.classicInfiltratorWord = infiltratorWord;
+    state.classicVotes = [];
+    state.classicVoteIndex = 0;
+    state.classicVoteCounts = null;
     state.classicRevealIndex = 0;
     state.classicRevealedImpostor = false;
     state.classicRevealedWord = false;
