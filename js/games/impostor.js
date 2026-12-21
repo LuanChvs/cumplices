@@ -1537,7 +1537,7 @@ function renderImpostor() {
     root.innerHTML = `
       <div class="impostor__intro impostor__secret-prep">
         <span class="eyebrow">Votação secreta</span>
-        <h2>Vez de ${player}</h2>
+        <h2 class="impostor__classic-vote-player"></h2>
         <p>Passe o celular somente para esta pessoa. Os votos anteriores não serão exibidos.</p>
         <div class="impostor__next-card">
           <strong>Escolha em quem votar</strong>
@@ -1546,6 +1546,7 @@ function renderImpostor() {
         <button type="button" class="btn btn-primary impostor__classic-vote-start">Registrar meu voto →</button>
       </div>
     `;
+    root.querySelector('.impostor__classic-vote-player').textContent = 'Vez de ' + player;
     root.querySelector('.impostor__classic-vote-start').onclick = () => {
       state.screen = 'classicVote';
       render();
@@ -1558,11 +1559,12 @@ function renderImpostor() {
     root.innerHTML = `
       <div class="impostor__intro impostor__classic-vote">
         <span class="eyebrow">Voto secreto</span>
-        <h2>${voter}, em quem você vota?</h2>
+        <h2 class="impostor__classic-vote-title"></h2>
         <p>Escolha uma pessoa. Seu voto não será associado ao seu nome no resultado.</p>
         <div class="impostor__classic-vote-options"></div>
       </div>
     `;
+    root.querySelector('.impostor__classic-vote-title').textContent = voter + ', em quem você vota?';
 
     const options = root.querySelector('.impostor__classic-vote-options');
     state.classicPlayers.forEach((candidate, candidateIndex) => {
@@ -1631,7 +1633,11 @@ function renderImpostor() {
         const impostorNames = state.classicImpostorIndices.map((index) =>
           state.classicPlayers[index] || `Jogador ${index + 1}`
         );
-        card.innerHTML = `<span>👻 ${impostorNames.length > 1 ? 'Os Impostores eram' : 'O Impostor era'}</span><b>${impostorNames.join(', ')}</b>`;
+        const label = document.createElement('span');
+        label.textContent = impostorNames.length > 1 ? '👻 Os Impostores eram' : '👻 O Impostor era';
+        const names = document.createElement('b');
+        names.textContent = impostorNames.join(', ');
+        card.append(label, names);
         result.append(card);
       }
 
