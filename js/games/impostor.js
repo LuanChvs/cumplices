@@ -1092,7 +1092,14 @@ function renderImpostor() {
     let infiltratorWord = null;
 
     if (state.classicInfiltratedMode) {
-      const alternatives = words.filter((entry) => entry.word !== secretEntry.word);
+      const relatedWords = [...(secretEntry.strong || []), ...(secretEntry.weak || [])];
+      const relatedAlternatives = relatedWords
+        .filter((word) => word !== secretEntry.word)
+        .map((word) => words.find((entry) => entry.word === word))
+        .filter(Boolean);
+      const alternatives = relatedAlternatives.length
+        ? relatedAlternatives
+        : words.filter((entry) => entry.word !== secretEntry.word);
       if (!alternatives.length) return false;
       const history = storageGet('impostor.recentWords', {});
       const recent = Array.isArray(history[theme.id]) ? history[theme.id] : [];
@@ -1288,7 +1295,7 @@ function renderImpostor() {
         ),
         createSettingToggle(
           'Modo infiltrado',
-          'Os impostores recebem outra palavra, mas acreditam que ela é a palavra correta.',
+          'Os impostores recebem a mesma palavra alternativa, sem saber que são infiltrados.',
           state.classicInfiltratedMode,
           (value) => saveClassicSetting('classicInfiltratedMode', value)
         ),
