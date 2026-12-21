@@ -1681,6 +1681,8 @@ function renderImpostor() {
       renderReveals();
     };
 
+    renderReveals();
+
     root.querySelector('.impostor__classic-new-round').onclick = () => {
       if (!pickClassicRound()) return;
       state.screen = 'classicTheme';
