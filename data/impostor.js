@@ -984,7 +984,6 @@ window.DATA.impostor = {
       ]
     },
     {
-    {
       id: 'jogos',
       name: 'Jogos',
       words: [
@@ -1080,6 +1079,7 @@ window.DATA.impostor = {
         { word: 'babidi', strong: ['dabura', 'majin-buu'], weak: ['freeza', 'cell'] }
       ]
     },
+    {
       id: 'naruto',
       name: 'Naruto',
       words: [
