@@ -1392,22 +1392,31 @@ function renderImpostor() {
   const renderClassicSecret = () => {
     const index = state.classicRevealIndex;
     const player = state.classicPlayers[index] || `Jogador ${index + 1}`;
-    const isImpostor = index === state.classicImpostorIndex;
-    const value = isImpostor
-      ? (state.classicDifficulty !== 'none' && state.classicImpostorInfo
-        ? state.classicImpostorInfo
-        : 'Nenhuma informação')
-      : state.classicSecretWord;
+    const isImpostor = state.classicImpostorIndices.includes(index);
+    const isInfiltrated = state.classicInfiltratedMode;
+    const value = isInfiltrated && isImpostor
+      ? state.classicInfiltratorWord
+      : (isImpostor
+        ? (state.classicDifficulty !== 'none' && state.classicImpostorInfo
+          ? state.classicImpostorInfo
+          : 'Nenhuma informação')
+        : state.classicSecretWord);
 
-    const roleLabel = isImpostor ? '👻 VOCÊ É O IMPOSTOR' : '😇 VOCÊ NÃO É O IMPOSTOR';
-    const roleTitle = isImpostor
-      ? (state.classicDifficulty === 'none' ? 'Você não recebeu a palavra' : 'Sua informação secreta')
-      : 'Sua palavra secreta';
-    const description = isImpostor
-      ? (state.classicDifficulty === 'none'
-        ? 'Descubra a palavra pelas pistas sem deixar ninguém perceber.'
-        : 'Use esta informação para tentar descobrir a palavra durante a rodada.')
-      : 'Memorize a palavra e passe o celular quando terminar.';
+    const roleLabel = isInfiltrated
+      ? ''
+      : (isImpostor ? '👻 VOCÊ É O IMPOSTOR' : '😇 VOCÊ NÃO É O IMPOSTOR');
+    const roleTitle = isInfiltrated
+      ? 'Sua palavra secreta'
+      : (isImpostor
+        ? (state.classicDifficulty === 'none' ? 'Você não recebeu a palavra' : 'Sua informação secreta')
+        : 'Sua palavra secreta');
+    const description = isInfiltrated
+      ? 'Memorize a palavra e aja naturalmente. Não deixe outro jogador ver sua informação.'
+      : (isImpostor
+        ? (state.classicDifficulty === 'none'
+          ? 'Descubra a palavra pelas pistas sem deixar ninguém perceber.'
+          : 'Use esta informação para tentar descobrir a palavra durante a rodada.')
+        : 'Memorize a palavra e passe o celular quando terminar.');
 
     root.innerHTML = `
       <div class="impostor__intro impostor__secret">
@@ -1415,9 +1424,9 @@ function renderImpostor() {
         <h2>${player}</h2>
         <p>${description}</p>
 
-        <button type="button" class="impostor__classic-secret-card ${isImpostor ? 'is-impostor' : 'is-player'}" aria-expanded="false">
+        <button type="button" class="impostor__classic-secret-card ${isImpostor && !isInfiltrated ? 'is-impostor' : 'is-player'}" aria-expanded="false">
           <span class="impostor__classic-card-cover">
-            <strong>${isImpostor ? '👻' : '🎭'}</strong>
+            <strong>${isImpostor && !isInfiltrated ? '👻' : '🎭'}</strong>
             <b>Toque para revelar</b>
             <small>Somente ${player}</small>
           </span>
@@ -1425,7 +1434,7 @@ function renderImpostor() {
             <span class="impostor__classic-role">${roleLabel}</span>
             <strong>${roleTitle}</strong>
             <b class="impostor__secret-word"></b>
-            ${isImpostor && state.classicDifficulty !== 'none'
+            ${isImpostor && !isInfiltrated && state.classicDifficulty !== 'none'
               ? '<small class="impostor__classic-info-label">Sua pista inicial</small>'
               : ''}
           </span>
@@ -1469,8 +1478,10 @@ function renderImpostor() {
         <span class="eyebrow">Agora é com vocês</span>
         <h2>Conversem e votem</h2>
         <p>
-          Deem suas pistas, discutam entre vocês e decidam quem é o Impostor.
-          O aplicativo não vai registrar nem conduzir a votação.
+          Deem suas pistas e discutam entre vocês.
+          ${state.classicSecretVote
+            ? 'Depois, cada pessoa votará em segredo, passando o celular individualmente.'
+            : 'Depois, votem abertamente e revelem o resultado.'}
         </p>
 
         <div class="impostor__classic-players">
@@ -1488,9 +1499,74 @@ function renderImpostor() {
     root.querySelector('.impostor__classic-finish-discussion').onclick = () => {
       state.classicRevealedImpostor = false;
       state.classicRevealedWord = false;
-      state.screen = 'classicResult';
+      if (state.classicSecretVote) {
+        state.classicVotes = [];
+        state.classicVoteIndex = 0;
+        state.classicVoteCounts = null;
+        state.screen = 'classicVotePrep';
+      } else {
+        state.screen = 'classicResult';
+      }
       render();
     };
+  };
+
+  const renderClassicVotePrep = () => {
+    const player = state.classicPlayers[state.classicVoteIndex];
+    root.innerHTML = `
+      <div class="impostor__intro impostor__secret-prep">
+        <span class="eyebrow">Votação secreta</span>
+        <h2>Vez de ${player}</h2>
+        <p>Passe o celular somente para esta pessoa. Os votos anteriores não serão exibidos.</p>
+        <div class="impostor__next-card">
+          <strong>Escolha em quem votar</strong>
+          <span>Seu voto ficará oculto dos outros jogadores.</span>
+        </div>
+        <button type="button" class="btn btn-primary impostor__classic-vote-start">Registrar meu voto →</button>
+      </div>
+    `;
+    root.querySelector('.impostor__classic-vote-start').onclick = () => {
+      state.screen = 'classicVote';
+      render();
+    };
+  };
+
+  const renderClassicVote = () => {
+    const voterIndex = state.classicVoteIndex;
+    const voter = state.classicPlayers[voterIndex];
+    root.innerHTML = `
+      <div class="impostor__intro impostor__classic-vote">
+        <span class="eyebrow">Voto secreto</span>
+        <h2>${voter}, em quem você vota?</h2>
+        <p>Escolha uma pessoa. Seu voto não será associado ao seu nome no resultado.</p>
+        <div class="impostor__classic-vote-options"></div>
+      </div>
+    `;
+
+    const options = root.querySelector('.impostor__classic-vote-options');
+    state.classicPlayers.forEach((candidate, candidateIndex) => {
+      if (candidateIndex === voterIndex) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'impostor__classic-vote-option';
+      button.textContent = candidate;
+      button.onclick = () => {
+        state.classicVotes[voterIndex] = candidateIndex;
+        if (state.classicVoteIndex < state.classicPlayers.length - 1) {
+          state.classicVoteIndex += 1;
+          state.screen = 'classicVotePrep';
+        } else {
+          const counts = state.classicPlayers.map(() => 0);
+          state.classicVotes.forEach((vote) => {
+            if (Number.isInteger(vote) && counts[vote] !== undefined) counts[vote] += 1;
+          });
+          state.classicVoteCounts = counts;
+          state.screen = 'classicResult';
+        }
+        render();
+      };
+      options.append(button);
+    });
   };
 
   const renderClassicResult = () => {
