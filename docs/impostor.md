@@ -477,3 +477,46 @@ Não fazem parte do primeiro MVP:
 > **Primeiro fazemos a dinâmica funcionar. Depois fazemos ela ficar excelente.**
 
 O documento é vivo: regras, pontuação e detalhes de interface podem mudar conforme os testes revelarem o que torna o Modo Duo mais divertido, claro e equilibrado.
+
+
+---
+
+# 15. Configurações do Modo Clássico
+
+## Voto secreto
+
+Quando ativado, cada participante recebe o celular individualmente e escolhe uma pessoa para votar. O aplicativo não associa o voto ao nome de quem votou; ao final, apresenta somente a contagem por pessoa e indica empate quando houver.
+
+Quando desativado, o grupo realiza a votação verbalmente, sem registro individual no aplicativo.
+
+## Modo infiltrado
+
+Quando ativado, os participantes recebem palavras secretas. A maioria recebe a palavra principal; todos os impostores recebem uma segunda palavra, diferente da principal.
+
+O infiltrado não recebe aviso de que é impostor, não vê um rótulo especial e visualmente recebe uma carta igual à dos demais. A intenção é que a pessoa acredite que sua palavra é a palavra correta e tente participar naturalmente da discussão.
+
+Se houver mais de um impostor, todos recebem a mesma palavra alternativa.
+
+Neste modo, a configuração de informação do impostor (nenhuma, forte ou fraca) não se aplica.
+
+## Quantidade automática de impostores
+
+O número de impostores acompanha o tamanho do grupo:
+
+| Participantes | Impostores |
+|---:|---:|
+| 3–4 | 1 |
+| 5–7 | 2 |
+| 8–10 | 3 |
+| 11–13 | 4 |
+| 14–16 | 5 |
+| 17–19 | 6 |
+| 20 | 7 |
+
+O aplicativo seleciona os participantes aleatoriamente. O limite atual da configuração é de 20 jogadores.
+
+## Redução de repetição
+
+Quando ativada, o sorteio evita palavras utilizadas recentemente no mesmo tema. O histórico é salvo localmente no navegador e mantém até 25 palavras recentes, limitado ao tamanho do tema para que o conjunto não fique permanentemente bloqueado.
+
+A regra vale para o Modo Duo e para o Modo Clássico. No modo infiltrado, a palavra alternativa também entra no histórico.

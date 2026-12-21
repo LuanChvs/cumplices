@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'cumplices-v66';
+const CACHE_VERSION = 'cumplices-v67';
 const CACHE_NAME = CACHE_VERSION;
 
 const APP_FILES = [
