@@ -1510,7 +1510,7 @@ function renderImpostor() {
         </div>
 
         <button type="button" class="btn btn-primary impostor__classic-finish-discussion">
-          Já decidiram → revelar resultado
+          ${state.classicSecretVote ? 'Iniciar votação secreta →' : 'Já decidiram → revelar resultado'}
         </button>
       </div>
     `;
