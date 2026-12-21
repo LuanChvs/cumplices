@@ -1301,7 +1301,9 @@ function renderImpostor() {
 
     root.querySelector('.impostor__classic-continue').onclick = () => {
       const inputs = [...root.querySelectorAll('.impostor__players input')];
-      const names = inputs.map((input) => input.value.trim());
+      const names = inputs.length
+        ? inputs.map((input) => input.value.trim())
+        : state.classicPlayers.map((name) => name.trim());
 
       if (names.some((name) => !name)) {
         root.querySelector('.impostor__feedback').textContent =
