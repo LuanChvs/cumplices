@@ -510,7 +510,8 @@ O número de impostores acompanha o tamanho do grupo:
 | 8–10 | 3 |
 | 11–13 | 4 |
 | 14–16 | 5 |
-| 17–20 | 6 |
+| 17–19 | 6 |
+| 20 | 7 |
 
 O aplicativo seleciona os participantes aleatoriamente. O limite atual da configuração é de 20 jogadores.
 
