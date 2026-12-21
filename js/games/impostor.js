@@ -25,6 +25,7 @@ function renderImpostor() {
     judgments: [null, null],
     classicPlayers: ['Jogador 1', 'Jogador 2', 'Jogador 3'],
     classicImpostorIndices: [],
+    classicImpostorCount: Math.max(1, Number(storageGet('impostor.classicImpostorCount', 1)) || 1),
     classicInfiltratorWord: null,
     classicVotes: [],
     classicVoteIndex: 0,
@@ -68,11 +69,6 @@ function renderImpostor() {
     return selected;
   };
 
-  const impostorCountForPlayers = (count) => {
-    if (count < 5) return 1;
-    return Math.min(count - 1, Math.floor((count + 1) / 3));
-  };
-
   const shuffle = (items) => {
     const result = [...items];
     for (let index = result.length - 1; index > 0; index -= 1) {
@@ -90,6 +86,12 @@ function renderImpostor() {
       reduceRepeatedWords: 'impostor.reduceRepeatedWords'
     }[key];
     if (storageKey) storageSet(storageKey, state[key]);
+  };
+
+  const saveClassicImpostorCount = (value) => {
+    const maximum = Math.max(1, state.classicPlayers.length - 1);
+    state.classicImpostorCount = Math.min(maximum, Math.max(1, Number(value) || 1));
+    storageSet('impostor.classicImpostorCount', state.classicImpostorCount);
   };
 
   const createSettingToggle = (title, description, checked, onChange) => {
@@ -1083,7 +1085,7 @@ function renderImpostor() {
     const secretEntry = pickWordsFromTheme(theme, 1)[0];
     if (!secretEntry) return false;
 
-    const impostorCount = impostorCountForPlayers(state.classicPlayers.length);
+    const impostorCount = Math.min(state.classicImpostorCount, state.classicPlayers.length - 1);
     const impostorIndices = shuffle(
       state.classicPlayers.map((_, index) => index)
     ).slice(0, impostorCount);
@@ -1224,7 +1226,7 @@ function renderImpostor() {
         playerActions.append(add);
 
         const counter = document.createElement('small');
-        counter.textContent = state.classicPlayers.length + '/20 jogadores · ' + impostorCountForPlayers(state.classicPlayers.length) + ' impostor(es) nesta rodada';
+        counter.textContent = state.classicPlayers.length + '/20 jogadores · ' + Math.min(state.classicImpostorCount, state.classicPlayers.length - 1) + ' impostor(es) configurado(s)';
         playerActions.append(counter);
 
         content.append(players, playerActions);
@@ -1259,6 +1261,26 @@ function renderImpostor() {
       };
       themeField.append(themeSelect);
 
+      const impostorCountField = document.createElement('label');
+      impostorCountField.className = 'impostor__settings-field';
+      impostorCountField.innerHTML = '<span>Quantidade de impostores</span><small>Escolha quantos impostores haverá nesta partida. Sempre haverá pelo menos um jogador sem esse papel.</small>';
+
+      const impostorCountSelect = document.createElement('select');
+      impostorCountSelect.className = 'impostor__settings-select';
+      const maximumImpostors = Math.max(1, state.classicPlayers.length - 1);
+      for (let count = 1; count <= maximumImpostors; count += 1) {
+        const option = document.createElement('option');
+        option.value = String(count);
+        option.textContent = count === 1 ? '1 impostor' : count + ' impostores';
+        impostorCountSelect.append(option);
+      }
+      if (state.classicImpostorCount > maximumImpostors) {
+        saveClassicImpostorCount(maximumImpostors);
+      }
+      impostorCountSelect.value = String(state.classicImpostorCount);
+      impostorCountSelect.onchange = () => saveClassicImpostorCount(impostorCountSelect.value);
+      impostorCountField.append(impostorCountSelect);
+
       const difficultyField = document.createElement('div');
       difficultyField.className = 'impostor__settings-field';
       difficultyField.innerHTML = '<span>Nível de dificuldade do Impostor</span><small>Cada Impostor recebe a palavra secreta, uma ligação ou nenhuma informação. No modo infiltrado, esta opção não se aplica.</small>';
@@ -1286,6 +1308,7 @@ function renderImpostor() {
       difficultyField.append(difficultyOptions);
       settings.append(
         themeField,
+        impostorCountField,
         difficultyField,
         createSettingToggle(
           'Voto secreto',
