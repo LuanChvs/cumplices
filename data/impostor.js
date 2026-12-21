@@ -1022,7 +1022,16 @@ window.DATA.impostor = {
         { word: 'watch-dogs', strong: ['gta', 'cyberpunk-2077'], weak: ['assassins-creed', 'far-cry'] },
         { word: 'silent-hill', strong: ['resident-evil', 'dead-space'], weak: ['the-last-of-us', 'tomb-raider'] },
         { word: 'bloodborne', strong: ['dark-souls', 'elden-ring'], weak: ['resident-evil', 'god-of-war'] },
-        { word: 'super-smash-bros', strong: ['mario', 'street-fighter'], weak: ['pokemon', 'sonic'] }
+        { word: 'super-smash-bros', strong: ['mario', 'street-fighter'], weak: ['pokemon', 'sonic'] },
+        { word: 'destiny', strong: ['halo', 'mass-effect'], weak: ['overwatch', 'fortnite'] },
+        { word: 'terraria', strong: ['minecraft', 'zelda'], weak: ['pokemon', 'sonic'] },
+        { word: 'rayman', strong: ['crash-bandicoot', 'sonic'], weak: ['mario', 'spyro'] },
+        { word: 'dead-space', strong: ['resident-evil', 'silent-hill'], weak: ['the-last-of-us', 'halo'] },
+        { word: 'ghost-of-tsushima', strong: ['assassins-creed', 'tomb-raider'], weak: ['far-cry', 'red-dead-redemption'] },
+        { word: 'rainbow-six', strong: ['call-of-duty', 'battlefield'], weak: ['halo', 'overwatch'] },
+        { word: 'spyro', strong: ['crash-bandicoot', 'rayman'], weak: ['sonic', 'mario'] },
+        { word: 'valorant', strong: ['overwatch', 'apex-legends'], weak: ['fortnite', 'call-of-duty'] },
+        { word: 'splinter-cell', strong: ['metal-gear-solid', 'assassins-creed'], weak: ['far-cry', 'tomb-raider'] }
       ]
     },
     {
@@ -1064,7 +1073,11 @@ window.DATA.impostor = {
         { word: 'toppo', strong: ['jiren', 'bills'], weak: ['goku', 'vegeta'] },
         { word: 'cold', strong: ['freeza', 'king-vegeta'], weak: ['goku', 'broly'] },
         { word: 'king-vegeta', strong: ['vegeta', 'bardock'], weak: ['freeza', 'nappa'] },
-        { word: 'dabura', strong: ['majin-buu', 'babidi'], weak: ['cell', 'freeza'] }
+        { word: 'dabura', strong: ['majin-buu', 'babidi'], weak: ['cell', 'freeza'] },
+        { word: 'dr-briefs', strong: ['bulma', 'android-17'], weak: ['vegeta', 'mestre-kame'] },
+        { word: 'zen-oh', strong: ['bills', 'whis'], weak: ['goku', 'jiren'] },
+        { word: 'turles', strong: ['bardock', 'nappa'], weak: ['goku', 'vegeta'] },
+        { word: 'babidi', strong: ['dabura', 'majin-buu'], weak: ['freeza', 'cell'] }
       ]
     },
       id: 'naruto',
