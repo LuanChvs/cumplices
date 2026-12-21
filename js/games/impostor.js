@@ -51,7 +51,7 @@ function renderImpostor() {
 
     const history = storageGet('impostor.recentWords', {});
     const recent = Array.isArray(history[theme.id]) ? history[theme.id] : [];
-    const recentLimit = Math.min(25, Math.max(8, Math.ceil(words.length * 0.4)));
+    const recentLimit = Math.min(25, Math.max(1, words.length - 1));
     const candidates = state.reduceRepeatedWords
       ? words.filter((entry) => !recent.includes(entry.word))
       : words;
@@ -275,7 +275,7 @@ function renderImpostor() {
         <div class="impostor__modes" aria-label="Modos de jogo">
           <button type="button" class="impostor__mode" data-impostor-mode="normal">
             <strong>Modo Normal</strong>
-            <span>3 a 6 jogadores · descubram quem é o Impostor</span>
+            <span>3 a 20 jogadores · descubram quem são os Impostores</span>
           </button>
           <button type="button" class="impostor__mode" data-impostor-mode="duo">
             <strong>Modo Duo</strong>
@@ -1102,7 +1102,7 @@ function renderImpostor() {
       const alternativePool = unseenAlternatives.length ? unseenAlternatives : alternatives;
       infiltratorWord = alternativePool[Math.floor(Math.random() * alternativePool.length)].word;
       if (state.reduceRepeatedWords) {
-        history[theme.id] = [...recent, infiltratorWord].slice(-25);
+        history[theme.id] = [...recent, infiltratorWord].slice(-Math.min(25, Math.max(1, words.length - 1)));
         storageSet('impostor.recentWords', history);
       }
     } else if (state.classicDifficulty === 'strong') {
@@ -1254,7 +1254,7 @@ function renderImpostor() {
 
       const difficultyField = document.createElement('div');
       difficultyField.className = 'impostor__settings-field';
-      difficultyField.innerHTML = '<span>Nível de dificuldade do Impostor</span><small>O Impostor recebe a palavra secreta, uma ligação ou nenhuma informação.</small>';
+      difficultyField.innerHTML = '<span>Nível de dificuldade do Impostor</span><small>O Impostor recebe a palavra secreta, uma ligação ou nenhuma informação. No modo infiltrado, esta opção não se aplica.</small>';
 
       const difficultyOptions = document.createElement('div');
       difficultyOptions.className = 'impostor__difficulty-options';
