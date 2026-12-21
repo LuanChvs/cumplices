@@ -1056,6 +1056,7 @@ window.DATA.impostor = {
         { word: 'juubi', strong: ['kaguya', 'hagoromo'], weak: ['madara', 'obito'] }
       ]
     },
+    {
       id: 'one-piece',
       name: 'One Piece',
       words: [
