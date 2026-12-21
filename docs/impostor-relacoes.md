@@ -278,3 +278,35 @@ O objetivo é manter separadas:
 ---
 
 > **A esteira controla a dificuldade; a aleatoriedade mantém o jogo imprevisível.**
+
+
+---
+
+## 15. Revisão do tema Naruto
+
+O tema Naruto foi ampliado para **67 personagens**, incluindo os nove nomes solicitados nesta revisão:
+
+- Nagato;
+- Yahiko;
+- Hanzō;
+- Zabuza;
+- Haku;
+- Kimimaro;
+- Son Goku;
+- Shukaku;
+- Jūbi (Dez-Caudas).
+
+As relações foram revisadas para priorizar vínculos narrativos reconhecíveis, como parentesco, equipe, mestre e aluno, rivalidade, organização, jinchūriki e confrontos relevantes.
+
+### Critério atualizado
+
+- **Forte:** vínculo central e imediatamente reconhecível na história do personagem. Não precisa ser amizade: rivalidade, parentesco e relação de mestre/aluno também podem ser fortes.
+- **Fraca:** vínculo real e identificável, mas secundário, indireto ou menos central para a identidade daquele personagem.
+- A classificação é feita considerando a perspectiva do personagem de origem; portanto, não precisa ser perfeitamente simétrica.
+- Cada personagem continua com exatamente duas relações fortes e duas fracas.
+- Nenhuma relação pode apontar para um personagem ausente do tema.
+- Uma mesma relação não pode aparecer simultaneamente nas listas forte e fraca do mesmo personagem.
+
+### Observação sobre aliases
+
+Pain e Nagato são mantidos como entradas distintas para representar, respectivamente, a identidade dos Seis Caminhos e a pessoa por trás dela. As relações entre os dois devem continuar coerentes com essa distinção narrativa.
