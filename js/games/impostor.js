@@ -1094,7 +1094,17 @@ function renderImpostor() {
     if (state.classicInfiltratedMode) {
       const alternatives = words.filter((entry) => entry.word !== secretEntry.word);
       if (!alternatives.length) return false;
-      infiltratorWord = alternatives[Math.floor(Math.random() * alternatives.length)].word;
+      const history = storageGet('impostor.recentWords', {});
+      const recent = Array.isArray(history[theme.id]) ? history[theme.id] : [];
+      const unseenAlternatives = state.reduceRepeatedWords
+        ? alternatives.filter((entry) => !recent.includes(entry.word))
+        : alternatives;
+      const alternativePool = unseenAlternatives.length ? unseenAlternatives : alternatives;
+      infiltratorWord = alternativePool[Math.floor(Math.random() * alternativePool.length)].word;
+      if (state.reduceRepeatedWords) {
+        history[theme.id] = [...recent, infiltratorWord].slice(-25);
+        storageSet('impostor.recentWords', history);
+      }
     } else if (state.classicDifficulty === 'strong') {
       const options = secretEntry.strong || [];
       impostorInfo = options[Math.floor(Math.random() * options.length)] || null;
@@ -1349,7 +1359,7 @@ function renderImpostor() {
 
         <p>
           Todos receberão a palavra secreta individualmente.
-          O Impostor receberá apenas o nível de informação escolhido.
+          Os papéis e as informações secretas seguem as configurações da partida.
         </p>
 
         <button type="button" class="btn btn-primary impostor__classic-theme-continue">
@@ -1422,7 +1432,7 @@ function renderImpostor() {
 
     root.innerHTML = `
       <div class="impostor__intro impostor__secret">
-        <span class="eyebrow">${isImpostor ? 'Papel secreto' : 'Carta secreta'}</span>
+        <span class="eyebrow">${isInfiltrated ? 'Informação secreta' : (isImpostor ? 'Papel secreto' : 'Carta secreta')}</span>
         <h2>${player}</h2>
         <p>${description}</p>
 
