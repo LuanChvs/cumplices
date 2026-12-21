@@ -499,21 +499,11 @@ Se houver mais de um impostor, todos recebem a mesma palavra alternativa.
 
 Neste modo, a configuração de informação do impostor (nenhuma, forte ou fraca) não se aplica.
 
-## Quantidade automática de impostores
+## Quantidade de impostores
 
-O número de impostores acompanha o tamanho do grupo:
+A quantidade de impostores é uma configuração manual da partida. O padrão é **1 impostor**, e o organizador pode escolher qualquer quantidade entre 1 e o total de participantes menos 1.
 
-| Participantes | Impostores |
-|---:|---:|
-| 3–4 | 1 |
-| 5–7 | 2 |
-| 8–10 | 3 |
-| 11–13 | 4 |
-| 14–16 | 5 |
-| 17–19 | 6 |
-| 20 | 7 |
-
-O aplicativo seleciona os participantes aleatoriamente. O limite atual da configuração é de 20 jogadores.
+O aplicativo sorteia aleatoriamente quais participantes receberão o papel de impostor, respeitando a quantidade configurada. Assim, grupos maiores não recebem automaticamente dois ou mais impostores: essa decisão fica sempre com quem está configurando a partida.
 
 ## Redução de repetição
 
