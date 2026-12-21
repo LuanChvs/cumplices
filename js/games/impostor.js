@@ -1574,11 +1574,11 @@ function renderImpostor() {
       <div class="impostor__intro impostor__classic-result">
         <span class="eyebrow">Fim da rodada</span>
         <h2>Hora da verdade</h2>
-        <p>Revelem primeiro quem era o Impostor. Depois descubram a palavra.</p>
+        <p>Revelem quem eram os Impostores e depois descubram as palavras da rodada.</p>
 
         <div class="impostor__classic-reveal-actions">
           <button type="button" class="btn btn-primary impostor__classic-reveal-impostor">
-            Revelar o Impostor
+            Revelar os Impostores
           </button>
           <button type="button" class="btn btn-primary impostor__classic-reveal-word">
             Revelar palavra
@@ -1607,15 +1607,45 @@ function renderImpostor() {
       if (state.classicRevealedImpostor) {
         const card = document.createElement('div');
         card.className = 'impostor__result-card impostor__result-card--impostor';
-        const impostorName = state.classicPlayers[state.classicImpostorIndex] || `Jogador ${state.classicImpostorIndex + 1}`;
-        card.innerHTML = `<span>👻 O Impostor era</span><b>${impostorName}</b>`;
+        const impostorNames = state.classicImpostorIndices.map((index) =>
+          state.classicPlayers[index] || `Jogador ${index + 1}`
+        );
+        card.innerHTML = `<span>👻 ${impostorNames.length > 1 ? 'Os Impostores eram' : 'O Impostor era'}</span><b>${impostorNames.join(', ')}</b>`;
         result.append(card);
       }
 
       if (state.classicRevealedWord) {
         const card = document.createElement('div');
         card.className = 'impostor__result-card';
-        card.innerHTML = `<span>A palavra era</span><b>${state.classicSecretWord}</b>`;
+        if (state.classicInfiltratedMode) {
+          card.innerHTML = `<span>Palavra do grupo</span><b>${state.classicSecretWord}</b><span>Palavra recebida pelos infiltrados</span><b>${state.classicInfiltratorWord}</b>`;
+        } else {
+          card.innerHTML = `<span>A palavra era</span><b>${state.classicSecretWord}</b>`;
+        }
+        result.append(card);
+      }
+
+      if (state.classicSecretVote && state.classicVoteCounts) {
+        const card = document.createElement('div');
+        card.className = 'impostor__result-card impostor__vote-result';
+        const title = document.createElement('strong');
+        title.textContent = 'Resultado da votação secreta';
+        card.append(title);
+        state.classicVoteCounts.forEach((votes, index) => {
+          const line = document.createElement('span');
+          line.textContent = state.classicPlayers[index] + ': ' + votes + (votes === 1 ? ' voto' : ' votos');
+          card.append(line);
+        });
+        const maxVotes = Math.max(...state.classicVoteCounts);
+        const mostVoted = state.classicVoteCounts
+          .map((votes, index) => ({ votes, index }))
+          .filter((item) => item.votes === maxVotes && maxVotes > 0)
+          .map((item) => state.classicPlayers[item.index]);
+        const outcome = document.createElement('b');
+        outcome.textContent = mostVoted.length === 1
+          ? 'Mais votado: ' + mostVoted[0]
+          : (mostVoted.length ? 'Empate: ' + mostVoted.join(', ') : 'Nenhum voto registrado');
+        card.append(outcome);
         result.append(card);
       }
     };
